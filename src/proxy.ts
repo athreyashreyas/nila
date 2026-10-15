@@ -55,6 +55,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|icons|splash|manifest.json|sw.js|workbox-*.js).*)',
+    // api/keepalive is called by Vercel Cron with no session, so it must not be
+    // redirected to /login.
+    '/((?!_next/static|_next/image|favicon.ico|icons|splash|manifest.json|sw.js|workbox-*.js|api/keepalive).*)',
   ],
 };
