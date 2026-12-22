@@ -305,9 +305,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <ThemeSync />
         <GuideBoot />
         {/* Shell fills the html element's height (see globals.css), which is the true
-            full-screen height and shrinks with the keyboard. The nav is a normal flex
-            child at the bottom (not position:fixed), so the keyboard overlays it. */}
-        <div className="flex flex-col h-full overflow-hidden"
+            full-screen height and shrinks with the keyboard. The nav floats
+            over the end of the scroller, absolute within this shell (not position:fixed),
+            and each page's own bottom padding lets it scroll clear. */}
+        <div className="relative flex flex-col h-full overflow-hidden"
           style={{ paddingTop: 'env(safe-area-inset-top)' }}>
           <ScrollMain>
             {children}

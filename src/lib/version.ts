@@ -24,6 +24,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.5.1',
+    date: '2026-12-23',
+    title: 'A bar that floats',
+    highlights: [
+      'The bar at the bottom has come away from the edge of the screen. It floats a little higher now, where your thumb already is, and a soft highlight slides to the tab you pick',
+    ],
+  },
+  {
     version: '2.5.0',
     date: '2026-08-17',
     major: true,
