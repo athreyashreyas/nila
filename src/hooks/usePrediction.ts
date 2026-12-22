@@ -28,7 +28,7 @@ export function usePrediction(
           // Onboarding seed: lastPeriodDate is a *past* period start, not an active period.
           // Give it an estimated end so the prediction treats it as a closed historical
           // cycle — otherwise periodEnd:null marks it as an ongoing period forever.
-          const estimatedEnd = toISODate(addDays(fromISODate(prefs.lastPeriodDate), defaultPeriodLen));
+          const estimatedEnd = toISODate(addDays(fromISODate(prefs.lastPeriodDate), defaultPeriodLen - 1));
           allRecords = [toCycleRecord({ periodStart: prefs.lastPeriodDate, periodEnd: estimatedEnd })];
         }
       }

@@ -24,6 +24,28 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.6.0',
+    date: '2026-12-23',
+    major: true,
+    title: 'Every cycle, opened up',
+    art: 'insights',
+    highlights: [
+      'Insights is new from top to bottom, in three parts: this cycle, all your cycles, and the patterns that run through them',
+      'This cycle is now a dial with a stroke for every day. Run a finger round it to read any day, and see what may be coming in the next two weeks from your own past cycles',
+      'The cycle length graph can be touched. Tap a point, pinch to zoom, drag back through time, and switch between cycle and period length',
+      'Every cycle you have logged can be opened, with its length, its period, how it compared with your usual, and each symptom day by day',
+      'Your cycles are also drawn like tree rings, the newest on the outside, so you can see your rhythm at a glance',
+      'Patterns shows which days each symptom tends to visit, how your energy and mood move, and the shape of a usual period',
+      'You can place your numbers beside the typical ranges, and share a plain summary with a doctor if you want to. Nothing leaves your device unless you send it',
+      'Put right: a period from the 1st to the 5th now counts as five days, not four, the ring on Today keeps the right place after ovulation, and every screen agrees on the phase you are in',
+    ],
+    howTo: [
+      'Open Insights and choose "All cycles". Tap any point on the graph, then "Open this cycle".',
+      'Pinch the graph, or use the plus and minus, to move between a few recent cycles and your whole history. A double tap jumps between the two.',
+      'If a gap looks twice as long as usual, a period may be missing. Open that cycle to check its dates.',
+    ],
+  },
+  {
     version: '2.5.1',
     date: '2026-12-23',
     title: 'A bar that floats',

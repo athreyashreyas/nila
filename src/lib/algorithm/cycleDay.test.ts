@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  currentCycleDay,
   cycleDayForDate,
   phaseForCycleDay,
   predictCycle,
@@ -193,5 +194,40 @@ describe('toCycleRecord', () => {
     );
     expect(fromPayloads.hasData).toBe(true);
     expect(fromPayloads.estimatedCycleLength).toBe(28);
+  });
+});
+
+describe('one answer for today', () => {
+  it('agrees with the calendar about the phase on every day of a cycle', () => {
+    const start = fromISODate('2026-03-26');
+    for (let i = 0; i < 28; i++) {
+      const today = addDays(start, i);
+      const p = predictCycle(REGULAR, today);
+      expect(currentCycleDay(p)).toBe(i + 1);
+      expect(p.currentPhase).toBe(phaseForCycleDay(i + 1, p.estimatedCycleLength, p.estimatedPeriodLength));
+    }
+  });
+
+  it('counts each phase up from one without a skip', () => {
+    const start = fromISODate('2026-03-26');
+    let last: { phase: CyclePhase; day: number } | null = null;
+    for (let i = 0; i < 28; i++) {
+      const p = predictCycle(REGULAR, addDays(start, i));
+      expect(p.dayInPhase).toBe(last?.phase === p.currentPhase ? last.day + 1 : 1);
+      last = { phase: p.currentPhase, day: p.dayInPhase };
+    }
+  });
+
+  it('keeps today inside the ovulation window exactly when the phase says so', () => {
+    const start = fromISODate('2026-03-26');
+    for (let i = 5; i < 28; i++) {
+      const today = addDays(start, i);
+      const p = predictCycle(REGULAR, today);
+      expect(today >= p.ovulationWindowStart && today <= p.ovulationWindowEnd).toBe(p.currentPhase === 'ovulation');
+    }
+  });
+
+  it('counts both ends of a period', () => {
+    expect(predictCycle(REGULAR, fromISODate('2026-04-05')).estimatedPeriodLength).toBe(5);
   });
 });

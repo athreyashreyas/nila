@@ -1,6 +1,7 @@
 'use client';
 
-import type { CyclePhase, PredictionResult } from '@/types/app';
+import { currentCycleDay } from '@/lib/algorithm/prediction';
+import type { PredictionResult } from '@/types/app';
 import { PHASE_META } from '@/types/app';
 
 interface Props {
@@ -20,7 +21,7 @@ export function PhaseRing({ prediction, className = '', size = 120 }: Props) {
   const CIRCUMFERENCE = 2 * Math.PI * R;
 
   // Progress = days elapsed in current cycle / total cycle length
-  const cycleDay = getCycleDay(prediction);
+  const cycleDay = currentCycleDay(prediction);
   const progress = Math.min(cycleDay / estimatedCycleLength, 1);
   const dashOffset = CIRCUMFERENCE * (1 - progress);
 
@@ -65,15 +66,4 @@ export function PhaseRing({ prediction, className = '', size = 120 }: Props) {
       </div>
     </div>
   );
-}
-
-function getCycleDay(p: PredictionResult): number {
-  // Reconstruct how many days into the current cycle we are
-  const { currentPhase, dayInPhase, estimatedPeriodLength } = p;
-  switch (currentPhase) {
-    case 'period':     return dayInPhase;
-    case 'follicular': return estimatedPeriodLength + dayInPhase;
-    case 'ovulation':  return estimatedPeriodLength + (p.estimatedCycleLength - 14 - 2) + dayInPhase;
-    case 'luteal':     return estimatedPeriodLength + (p.estimatedCycleLength - 14 + 2) + dayInPhase;
-  }
 }

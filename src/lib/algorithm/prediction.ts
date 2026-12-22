@@ -59,10 +59,11 @@ export function predictCycle(
     if (len >= 18 && len <= 45) cycleLengths.push(len); // sanity filter
   }
 
-  // ── Period lengths: start to end ─────────────────────────────
+  // ── Period lengths: first day to last day, both counted ──────
+  // periodEnd is the last day of bleeding, so 1st to 5th is five days, not four.
   const periodLengths: number[] = sorted
     .filter(r => r.periodEnd !== null)
-    .map(r => daysBetween(r.periodStart, r.periodEnd!))
+    .map(r => daysBetween(r.periodStart, r.periodEnd!) + 1)
     .filter(d => d >= 1 && d <= 10); // sanity filter
 
   const avgCycleLength = cycleLengths.length > 0
@@ -87,13 +88,15 @@ export function predictCycle(
   const nextPeriodDate = addDays(lastPeriodStart, avgCycleLength);
   const daysUntilNextPeriod = daysBetween(todayNorm, nextPeriodDate);
 
-  // Ovulation: anchor from predicted next period - luteal phase
-  const ovulationDay = avgCycleLength - LUTEAL_PHASE_DAYS; // day in cycle (0-indexed from start)
-  const ovulationWindowStart = addDays(lastPeriodStart, ovulationDay - 2);
-  const ovulationWindowEnd = addDays(lastPeriodStart, ovulationDay + 2);
+  // Ovulation: counted back from the next period by the luteal phase. This is a
+  // 1-indexed cycle day, the same one phaseForCycleDay uses, so the note, the
+  // ring and the calendar can never disagree about what phase today is.
+  const ovulationDay = avgCycleLength - LUTEAL_PHASE_DAYS;
+  const ovulationWindowStart = addDays(lastPeriodStart, ovulationDay - 1 - 2);
+  const ovulationWindowEnd = addDays(lastPeriodStart, ovulationDay - 1 + 2);
 
   // ── Determine current phase ────────────────────────────────────
-  const daysFromLastStart = daysBetween(lastPeriodStart, todayNorm);
+  const cycleDay = daysBetween(lastPeriodStart, todayNorm) + 1;
   const lastCycleIsOpen = lastCycle !== null && lastCycle.periodEnd === null;
 
   let currentPhase: CyclePhase;
@@ -103,26 +106,21 @@ export function predictCycle(
     // No cycle history — show a neutral "between periods" state rather than claiming day 1 of period
     currentPhase = 'follicular';
     dayInPhase = 1;
-  } else if (daysFromLastStart < 0) {
+  } else if (cycleDay < 1) {
     // Before first recorded cycle starts (retroactive entry) — treat as luteal
     currentPhase = 'luteal';
     dayInPhase = 1;
   } else if (lastCycleIsOpen) {
     // Period is still active — stay in period phase regardless of estimated length
     currentPhase = 'period';
-    dayInPhase = daysFromLastStart + 1;
-  } else if (daysFromLastStart < avgPeriodLength) {
-    currentPhase = 'period';
-    dayInPhase = daysFromLastStart + 1;
-  } else if (daysFromLastStart < ovulationDay - 2) {
-    currentPhase = 'follicular';
-    dayInPhase = daysFromLastStart - avgPeriodLength + 1;
-  } else if (daysFromLastStart <= ovulationDay + 2) {
-    currentPhase = 'ovulation';
-    dayInPhase = daysFromLastStart - (ovulationDay - 2) + 1;
+    dayInPhase = cycleDay;
   } else {
-    currentPhase = 'luteal';
-    dayInPhase = daysFromLastStart - (ovulationDay + 2) + 1;
+    currentPhase = phaseForCycleDay(cycleDay, avgCycleLength, avgPeriodLength);
+    // Walk back to where this phase began. A long period can swallow the
+    // follicular days, so counting from a formula would start too early.
+    let first = cycleDay;
+    while (first > 1 && phaseForCycleDay(first - 1, avgCycleLength, avgPeriodLength) === currentPhase) first--;
+    dayInPhase = cycleDay - first + 1;
   }
 
   return {
@@ -140,6 +138,11 @@ export function predictCycle(
   };
 }
 
+// ── Today's cycle day (1-indexed), running on past the usual length when late ──
+export function currentCycleDay(prediction: PredictionResult): number {
+  return prediction.estimatedCycleLength - prediction.daysUntilNextPeriod + 1;
+}
+
 // ── Cycle day (1-indexed) for an arbitrary date ──────────────────
 // Walks from today's known cycle day to the target date and normalises into
 // [1, cycleLength]. Shared by the calendar colouring and the insights engine so
@@ -149,12 +152,12 @@ export function cycleDayForDate(
   prediction: PredictionResult,
   today: Date = new Date(),
 ): number {
-  const { estimatedCycleLength, daysUntilNextPeriod } = prediction;
+  const { estimatedCycleLength } = prediction;
   const diff = daysBetween(startOfDay(today), startOfDay(date));
   // Cycle day is 1-indexed: the first day of a period is day 1, not day 0. On
   // that day daysUntilNextPeriod is a whole cycle, so without the +1 the whole
   // calendar sat one day early and a period's first day painted as luteal.
-  const todayCycleDay = estimatedCycleLength - daysUntilNextPeriod + 1;
+  const todayCycleDay = currentCycleDay(prediction);
   const rawDay = todayCycleDay + diff;
   return ((rawDay - 1) % estimatedCycleLength + estimatedCycleLength) % estimatedCycleLength + 1;
 }

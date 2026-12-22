@@ -11,7 +11,7 @@ import { DropletIcon } from '@/components/ui/icons';
 import { PHASE_META, tint } from '@/types/app';
 import type { MoodLevel, FlowIntensity, CyclePhase } from '@/types/app';
 import { toISODate, fromISODate, daysBetween, startOfDay } from '@/lib/utils/dates';
-import { phaseForCycleDay } from '@/lib/algorithm/prediction';
+import { currentCycleDay, phaseForCycleDay } from '@/lib/algorithm/prediction';
 import { getDailyInsight } from '@/lib/insights/engine';
 import { pick, pickDaily, TOAST } from '@/lib/copy/phrases';
 
@@ -568,7 +568,7 @@ export default function HomePage() {
   // Clamp so overdue cycles don't push the active-day indicator past the graph edge
   const cycleDay = Math.min(
     prediction.estimatedCycleLength,
-    Math.max(1, prediction.estimatedCycleLength - prediction.daysUntilNextPeriod),
+    Math.max(1, currentCycleDay(prediction)),
   );
 
   const dailyInsight = getDailyInsight(

@@ -1,5 +1,7 @@
 'use client';
 
+import { toISODate } from '@/lib/utils/dates';
+
 // A small, theme-aware chart kit. Everything is inline SVG with no dependencies,
 // coloured from CSS variables so each chart re-themes with the app. Kept
 // deliberately minimal and reused across Insights so the whole page reads as one
@@ -99,7 +101,7 @@ export function Heatmap({
   for (let w = 0; w <= weeks; w++) {
     const col: { iso: string; intensity: number; future: boolean }[] = [];
     for (let d = 0; d < 7; d++) {
-      const iso = cursor.toISOString().slice(0, 10);
+      const iso = toISODate(cursor);
       col.push({ iso, intensity: days.get(iso) ?? 0, future: cursor > today });
       cursor.setDate(cursor.getDate() + 1);
     }

@@ -100,8 +100,14 @@ export const GUIDE: GuideSection[] = [
     id: 'insights',
     title: 'Your rhythm',
     body: [
-      'Insights opens with a warm note written from your own recent weeks, then shows your cycle lengths over time, how consistently you check in, and the symptoms that come up most.',
-      'It also suggests food and lifestyle for the phase you are in, tuned to whatever you logged today. There is a vegetarian toggle if you want it.',
+      'Insights has three parts. "This cycle" draws the days so far as a dial you can run a finger round, tells you what may be coming, and suggests food for the phase you are in, with a vegetarian toggle if you want it.',
+      '"All cycles" holds every cycle you have logged and how long each one was. "Patterns" shows which days symptoms tend to visit, and how your energy, mood and flow move.',
+      'It is all worked out on your device from what you log. Nila can notice a pattern, but it cannot diagnose one.',
+    ],
+    steps: [
+      'Tap a point on the cycle graph to read it, pinch to zoom, and drag to go back in time.',
+      'Tap any cycle in the list, or any ring, to open it and see its days.',
+      '"Share a summary for a doctor" writes a plain record of your recent cycles, ready to send or paste.',
     ],
     art: 'insights',
   },
