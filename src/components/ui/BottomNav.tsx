@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { softTick, TapTick } from './TapTick';
 
 function HomeIcon() {
   return (
@@ -68,10 +69,11 @@ export function BottomNav() {
     <nav
       aria-label="Primary"
       className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5"
-      style={{ paddingBottom: 'max(12px, calc(env(safe-area-inset-bottom) - 13px))' }}
+      style={{ paddingBottom: 'max(20px, calc(env(safe-area-inset-bottom) + 3px))' }}
     >
       <div
         className="pointer-events-auto mx-auto h-[60px] max-w-sm rounded-full p-1"
+        onClick={softTick}
         style={{
           // Translucent paper with a blur, so the page passes softly beneath it.
           background: 'color-mix(in srgb, var(--color-surface-solid) 88%, transparent)',
@@ -87,7 +89,7 @@ export function BottomNav() {
           {activeIndex >= 0 && (
             <span
               aria-hidden
-              className="absolute inset-y-0 left-0 rounded-full transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+              className="absolute inset-y-0 left-0 rounded-full transition duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
               style={{
                 width: `${100 / TABS.length}%`,
                 transform: `translateX(${activeIndex * 100}%)`,
@@ -103,13 +105,14 @@ export function BottomNav() {
                 key={href}
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full transition duration-200 active:scale-95 ${
+                className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full tab-soft transition-colors duration-300 ${
                   active ? '' : 'active:bg-[var(--color-surface)]'
                 }`}
                 style={{ color: active ? 'var(--color-accent)' : 'var(--color-foreground-muted)' }}
               >
                 <Icon />
                 <span className="text-[10px] font-bold tracking-wide">{label}</span>
+                <TapTick />
               </Link>
             );
           })}
