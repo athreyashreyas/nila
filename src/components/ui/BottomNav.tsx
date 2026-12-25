@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { softTick, TapTick } from './TapTick';
+import { softTick } from './softTick';
 
 function HomeIcon() {
   return (
@@ -72,7 +72,7 @@ export function BottomNav() {
       style={{ paddingBottom: 'max(20px, calc(env(safe-area-inset-bottom) + 3px))' }}
     >
       <div
-        className="pointer-events-auto mx-auto h-[60px] max-w-sm rounded-full p-1"
+        className="pointer-events-auto mx-auto h-[60px] max-w-md rounded-full px-2 py-1"
         onClick={softTick}
         style={{
           // Translucent paper with a blur, so the page passes softly beneath it.
@@ -85,14 +85,15 @@ export function BottomNav() {
       >
         <div className="relative flex h-full">
           {/* One highlight, sliding between tabs. They are all the same width, so
-              it is one tab wide and moves in whole multiples of itself. */}
+              it is one tab wide plus 4px either side, the proportions Audible
+              uses, and moves a tab at a time. */}
           {activeIndex >= 0 && (
             <span
               aria-hidden
-              className="absolute inset-y-0 left-0 rounded-full transition duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
+              className="absolute inset-y-0 -left-1 rounded-full transition duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
               style={{
-                width: `${100 / TABS.length}%`,
-                transform: `translateX(${activeIndex * 100}%)`,
+                width: `calc(${100 / TABS.length}% + 8px)`,
+                transform: `translateX(calc(${activeIndex} * (100% - 8px)))`,
                 background: 'var(--color-accent-soft)',
                 boxShadow: 'inset 0 1px 3px rgba(0, 0, 0, 0.12)',
               }}
@@ -105,14 +106,13 @@ export function BottomNav() {
                 key={href}
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full tab-soft transition-colors duration-300 ${
+                className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full tab-soft ${
                   active ? '' : 'active:bg-[var(--color-surface)]'
                 }`}
                 style={{ color: active ? 'var(--color-accent)' : 'var(--color-foreground-muted)' }}
               >
                 <Icon />
                 <span className="text-[10px] font-bold tracking-wide">{label}</span>
-                <TapTick />
               </Link>
             );
           })}

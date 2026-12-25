@@ -24,6 +24,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.6.2',
+    date: '2026-12-25',
+    title: 'A wider, quieter bar',
+    highlights: [
+      'The highlight on the bottom bar is wider, so the tab you are on is easier to see',
+      'No more tap on an iPhone when you change tabs. The highlight just glides across',
+    ],
+  },
+  {
     version: '2.6.1',
     date: '2026-12-23',
     title: 'A softer bar',
